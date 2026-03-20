@@ -7,7 +7,7 @@
 ## 为什么做这个工具
 
 - 不伤硬盘：不读取文件内容，不做 hash，不做 mmap
-- 输出对 AI 友好：默认输出结构化 tree 文本，也支持稳定 schema 的 JSON
+- 输出结构化报告：tree 文本适合人工阅读，JSON 适合脚本处理
 - 面向真实目录分析：支持排除规则、Top 文件、输出过滤、进度显示和中断后的 partial 报告
 
 ## 当前版本
@@ -59,8 +59,6 @@ target/release/duscan.exe
 duscan -h
 ```
 
-当前帮助页为中英双语，参数名保持英文，说明文本为双语，便于命令行环境和文档引用保持一致。
-
 ## 基本用法
 
 ```bash
@@ -76,25 +74,25 @@ duscan . --stdout --no-progress
 扫描多个路径：
 
 ```bash
-duscan C:\Users\Flynn\Desktop D:\Projects --stdout --no-progress
+duscan /path/to/dir1 /path/to/dir2 --stdout --no-progress
 ```
 
 输出到文件：
 
 ```bash
-duscan D:\Work --output D:\reports\duscan_report.txt
+duscan /path/to/scan --output report.txt
 ```
 
 输出 JSON：
 
 ```bash
-duscan D:\Work --format json --output D:\reports\duscan_report.json
+duscan /path/to/scan --format json --output report.json
 ```
 
 只保留大于等于 10MB 的最大文件条目：
 
 ```bash
-duscan D:\Work --top-files 100 --min-file-size 10mb --stdout
+duscan /path/to/scan --top-files 100 --min-file-size 10mb --stdout
 ```
 
 ## 常用参数
@@ -115,34 +113,34 @@ duscan D:\Work --top-files 100 --min-file-size 10mb --stdout
 
 ## 推荐命令
 
-### 1. 快速看当前目录
+### 1. 快速查看当前目录
 
 ```bash
 duscan . --stdout --no-progress --top-files 20
 ```
 
-### 2. 扫描整块盘并写到桌面
+### 2. 扫描整个磁盘
 
-```powershell
-E:\Project\PROJECT\Duscan\target\release\duscan.exe D:\ --output C:\Users\Flynn\Desktop\duscan_d_drive_report.txt --top-files 20
+```bash
+duscan D:\ --output report.txt --top-files 20
 ```
 
-### 3. 扫描 Roaming 目录并尽量保留更多展示信息
+### 3. 扫描并保留更多层级信息
 
-```powershell
-E:\Project\PROJECT\Duscan\target\release\duscan.exe C:\Users\Flynn\AppData\Roaming --output C:\Users\Flynn\Desktop\duscan_roaming_report.txt --top-files 50 --depth 6 --top 100 --min-size 1mb
+```bash
+duscan C:\Users\%USERNAME%\AppData\Roaming --output roaming_report.txt --top-files 50 --depth 6 --top 100 --min-size 1mb
 ```
 
-### 4. 用 JSON 保留更完整的数据
+### 4. 输出 JSON 格式
 
-```powershell
-E:\Project\PROJECT\Duscan\target\release\duscan.exe C:\Users\Flynn\AppData\Roaming --format json --output C:\Users\Flynn\Desktop\duscan_roaming_report.json --top-files 100
+```bash
+duscan /path/to/scan --format json --output report.json --top-files 100
 ```
 
-### 5. 降低扫描对系统的影响
+### 5. 降低系统资源占用
 
-```powershell
-E:\Project\PROJECT\Duscan\target\release\duscan.exe D:\ --output C:\Users\Flynn\Desktop\duscan_d_drive_report.txt --top-files 20 --threads 4 --throttle 10
+```bash
+duscan D:\ --output report.txt --threads 4 --throttle 10
 ```
 
 ## 输出说明
@@ -186,25 +184,13 @@ JSON 为稳定的顶层结构：
 }
 ```
 
-更适合：
-
-- 后续脚本处理
-- 给 AI 做二次分析
-- 希望保留尽可能完整的数据
-
 ## 扫描行为说明
 
 ### 关于“全量扫描”
 
 未显式设置 `--scan-depth` 时，`duscan` 会一直向下扫描到底，也就是全量扫描。
 
-需要注意：
-
-- `--depth` 只影响展示层数
-- `--top` 只影响每层显示多少个子目录
-- `--min-size` 只影响输出过滤
-
-它们都不会减少实际扫描范围。
+`--depth`、`--top`、`--min-size` 只影响输出展示，不会减少实际扫描范围。
 
 ### 关于并发
 
@@ -214,25 +200,12 @@ JSON 为稳定的顶层结构：
 max(1, logical_cpus / 2)
 ```
 
-当前版本的并发收益在“多路径扫描”场景更明显；单个 root 路径的内部并发仍有后续优化空间。
-
 ## 错误与中断
 
 - 扫描过程中遇到权限错误不会直接中断
 - 错误会被记录到报告的 `errors` 部分
 - 第一次 `Ctrl+C` 会请求优雅停止，并输出 `partial` 报告
 - 第二次 `Ctrl+C` 会立即退出
-
-## 明确不做的事情
-
-当前 v1 不包含以下能力：
-
-- 不做 GUI / TUI
-- 不读取文件内容
-- 不计算 hash
-- 不做重复文件检测
-- 不做增量扫描
-- 不做 allocated size 的平台特化统计
 
 ## 开发
 
@@ -250,4 +223,4 @@ cargo test
 
 ## License
 
-当前仓库尚未添加 License 文件；如果准备公开发布，建议在首版发布前补齐。
+待添加
