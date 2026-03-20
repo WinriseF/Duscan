@@ -19,6 +19,7 @@ pub struct Config {
     pub scan_depth: Option<usize>,
     pub top: usize,
     pub top_files: usize,
+    pub min_file_size: u64,
     pub min_size: u64,
     pub threads: usize,
     pub throttle_ms: u64,
@@ -36,6 +37,8 @@ impl Config {
         let args = CliArgs::parse();
         let min_size = parse_size(&args.min_size)
             .with_context(|| format!("invalid --min-size value: {}", args.min_size))?;
+        let min_file_size = parse_size(&args.min_file_size)
+            .with_context(|| format!("invalid --min-file-size value: {}", args.min_file_size))?;
         let threads = args
             .threads
             .unwrap_or_else(|| usize::max(1, num_cpus::get() / 2));
@@ -59,6 +62,7 @@ impl Config {
             scan_depth: args.scan_depth,
             top: args.top,
             top_files: args.top_files,
+            min_file_size,
             min_size,
             threads,
             throttle_ms: args.throttle_ms,

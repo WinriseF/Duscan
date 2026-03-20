@@ -59,6 +59,13 @@ pub struct CliArgs {
     pub top_files: usize,
 
     #[arg(
+        long = "min-file-size",
+        default_value = "0",
+        help = "仅在最大文件列表中保留不小于该值的文件 / Only keep files at or above this size in largest_files"
+    )]
+    pub min_file_size: String,
+
+    #[arg(
         long = "min-size",
         default_value = "0",
         help = "隐藏小于该大小的输出节点 / Hide output nodes smaller than this size"

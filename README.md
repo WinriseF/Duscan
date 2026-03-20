@@ -25,6 +25,7 @@
 - 每层目录可按体积裁剪 `--top`
 - 支持最小输出体积阈值 `--min-size`
 - 支持最大文件列表 `--top-files`
+- 支持最大文件列表最小体积阈值 `--min-file-size`
 - 支持排除规则 `--exclude`
 - 支持线程数控制 `--threads`
 - 支持目录级节流 `--throttle`
@@ -90,12 +91,19 @@ duscan D:\Work --output D:\reports\duscan_report.txt
 duscan D:\Work --format json --output D:\reports\duscan_report.json
 ```
 
+只保留大于等于 10MB 的最大文件条目：
+
+```bash
+duscan D:\Work --top-files 100 --min-file-size 10mb --stdout
+```
+
 ## 常用参数
 
 - `--depth <N>`：只控制报告展示深度，不影响实际扫描范围
 - `--scan-depth <N>`：控制真实扫描深度上限
 - `--top <N>`：每层仅展示前 N 个最大子目录
 - `--top-files <N>`：输出前 N 个最大文件
+- `--min-file-size <SIZE>`：仅在最大文件列表中保留不小于该大小的文件
 - `--min-size <SIZE>`：隐藏小于该大小的输出节点
 - `--exclude <GLOB>`：排除 glob 规则，可多次指定
 - `--threads <N>`：指定线程池大小

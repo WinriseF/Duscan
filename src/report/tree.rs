@@ -31,6 +31,10 @@ pub fn render(report: &Report) -> Result<String> {
         report.meta.parameters.top_files
     ));
     out.push_str(&format!(
+        "  min_file_size: {}\n",
+        report.meta.parameters.min_file_size
+    ));
+    out.push_str(&format!(
         "  min_size: {}\n",
         report.meta.parameters.min_size
     ));

@@ -129,10 +129,6 @@ impl Scanner {
             Ok(metadata) if metadata.is_file() => {
                 self.progress.inc_files(1);
                 self.progress.inc_bytes(metadata.len());
-                let file = LargestFile {
-                    path: path.to_path_buf(),
-                    size: metadata.len(),
-                };
                 Ok(RootScanResult {
                     tree: ScanDirectory {
                         path: path.to_path_buf(),
@@ -143,7 +139,10 @@ impl Scanner {
                         error_count: 0,
                         children: Vec::new(),
                     },
-                    largest_files: vec![file],
+                    largest_files: self
+                        .largest_file_entry(path.to_path_buf(), metadata.len())
+                        .into_iter()
+                        .collect(),
                     errors: Vec::new(),
                     partial: false,
                 })
@@ -252,10 +251,9 @@ impl Scanner {
                 node.file_count += 1;
                 self.progress.inc_files(1);
                 self.progress.inc_bytes(size);
-                top_files.push(LargestFile {
-                    path: child_path,
-                    size,
-                });
+                if let Some(file) = self.largest_file_entry(child_path, size) {
+                    top_files.push(file);
+                }
                 continue;
             }
 
@@ -294,6 +292,14 @@ impl Scanner {
             errors,
             partial,
         })
+    }
+
+    fn largest_file_entry(&self, path: PathBuf, size: u64) -> Option<LargestFile> {
+        if self.config.top_files == 0 || size < self.config.min_file_size {
+            return None;
+        }
+
+        Some(LargestFile { path, size })
     }
 }
 

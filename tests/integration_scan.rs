@@ -187,6 +187,36 @@ fn limits_largest_files_with_top_files() {
 }
 
 #[test]
+fn filters_largest_files_by_min_file_size() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("small.bin"), vec![0_u8; 8]).unwrap();
+    fs::write(root.join("large.bin"), vec![0_u8; 32]).unwrap();
+
+    let output = run_duscan(
+        root,
+        &[
+            "--stdout",
+            "--no-progress",
+            "--format",
+            "json",
+            "--top-files",
+            "10",
+            "--min-file-size",
+            "16",
+        ],
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let report: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+    let files = report["largest_files"].as_array().unwrap();
+
+    assert_eq!(files.len(), 1);
+    assert!(files[0]["path"].as_str().unwrap().ends_with("large.bin"));
+}
+
+#[test]
 fn can_disable_hidden_entries() {
     let dir = tempdir().unwrap();
     let root = dir.path();
